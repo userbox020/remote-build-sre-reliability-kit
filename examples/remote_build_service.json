@@ -1,0 +1,65 @@
+{
+  "service_name": "remote-build-employment-rail",
+  "environment": "production",
+  "cloud": "aws",
+  "region": "eu-west-1",
+  "tenant_model": "multi-tenant",
+  "data_classification": "employment-and-finance-data",
+  "availability_slo": 99.95,
+  "p95_latency_ms": 350,
+  "queue_freshness_minutes": 5,
+  "workloads": [
+    {
+      "name": "connector-api",
+      "replicas": 4,
+      "max_replicas": 12,
+      "public": true,
+      "criticality": "tier-0",
+      "cpu_request": "250m",
+      "memory_request": "512Mi"
+    },
+    {
+      "name": "mcp-gateway",
+      "replicas": 3,
+      "max_replicas": 10,
+      "public": false,
+      "criticality": "tier-0",
+      "cpu_request": "250m",
+      "memory_request": "512Mi"
+    },
+    {
+      "name": "compliance-worker",
+      "replicas": 3,
+      "max_replicas": 8,
+      "public": false,
+      "criticality": "tier-1",
+      "cpu_request": "500m",
+      "memory_request": "768Mi"
+    }
+  ],
+  "runtime_controls": {
+    "readiness_probe": true,
+    "liveness_probe": true,
+    "network_policy": true,
+    "pod_disruption_budget": true,
+    "service_account": true,
+    "non_root_user": true
+  },
+  "terraform_controls": {
+    "remote_state_encrypted": true,
+    "kms_encryption": true,
+    "private_subnets": true,
+    "oidc_workload_identity": true,
+    "managed_database_backups": true,
+    "central_log_retention_days": 90
+  },
+  "observability": ["opentelemetry", "prometheus", "grafana", "cloudwatch"],
+  "ci_gates": ["unit_tests", "policy_score", "terraform_plan", "container_scan", "secret_scan", "rollback_plan"],
+  "ai_assisted_change_guardrails": ["human_review", "test_evidence", "secret_scan", "rollback_plan", "prompt_diff_summary"],
+  "cost_controls": ["rightsizing_review", "autoscaling", "cost_owner_tag", "budget_alarm"],
+  "incident_response": {
+    "runbook_owner": "sre-on-call",
+    "postmortem_required": true,
+    "error_budget_policy": true
+  }
+}
